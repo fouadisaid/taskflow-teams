@@ -1,8 +1,10 @@
 import {useState} from 'react'
 import type { NewTask, TaskStatus } from '../api/types'
+import { HttpError } from '../api/http'
 import Column from './Column'
 import TaskCard from './TaskCard'
 import { filterTasksByTitle } from '../utils/tasks'
+import { createTask, deleteTask, updateTaskStatus } from '../api/tasksApi'
 import TaskForm from './TaskForm'
 import TaskStats from './TaskStats'
 import { useTasks } from '../hooks/useTasks'
@@ -15,37 +17,34 @@ const COLUMNS: { status: TaskStatus; title: string }[] = [
 ]
 
 function Board() {
-  const { tasks, setTasks, isLoading, error, reload } = useTasks(1)
+  const { tasks, isLoading, error, reload } = useTasks(1)
   const [query, setQuery] = useState('')
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  async function runAction(action: () => Promise<unknown>) {
+    setActionError(null)
+    try {
+      await action()
+      reload()
+    } catch (err) {
+      setActionError(err instanceof HttpError ? err.message : 'Une erreur est survenue.')
+    }
+  }
 
   function handleAddTask(newTask: NewTask) {
-    setTasks((previous) => [
-      {
-        ...newTask,
-        id: Math.max(0, ...previous.map((task) => task.id)) + 1,
-        projectId: 1,
-        status: 'TODO',
-        assigneeId: null,
-        createdAt: new Date().toISOString(),
-      },
-      ...previous,
-    ])
+   return runAction(() => createTask(1, newTask))
+  }
+
+  function handleStatusChange(id: number, status: TaskStatus) {
+    return runAction(() => updateTaskStatus(id, status))
+  }
+
+  function handleDeleteTask(id: number) {
+    return runAction(() => deleteTask(id))
   }
 
   const visibleTasks = filterTasksByTitle(tasks, query)
-
-  //change le statut d'UNE tâche, sans modifier le tableau existant
-  function handleStatusChange(id: number, status: TaskStatus) {
-    setTasks((previous) =>
-      previous.map((task) => (task.id === id ? { ...task, status } : task)),
-    )
-  }
-
-  //retire une tâche en gardant toutes les autres
-  function handleDeleteTask(id: number) {
-    setTasks((previous) => previous.filter((task) => task.id !== id))
-  }
-
+  
   return (
     <div className="space-y-6">
       <TaskStats tasks={tasks} />
@@ -77,6 +76,12 @@ function Board() {
             Réessayer
           </button>
         </div>
+      )}
+
+      {actionError && (
+        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-700">
+          {actionError}
+        </p>
       )}
       
       {!isLoading && !error && (

@@ -31,5 +31,5 @@ export function useTasks(projectId: number) {
     return () => controller.abort()
   }, [projectId, reloadKey])
 
-  return { tasks, setTasks, isLoading, error, reload }
+  return { tasks, isLoading, error, reload }
 }
