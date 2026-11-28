@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { NewTask, Priority } from '../api/types'
 import { todayISO } from '../utils/tasks'
 
@@ -13,6 +13,7 @@ const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
 ]
 
 function TaskForm({ onAddTask }: TaskFormProps) {
+  const titleInputRef = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState<Priority>('MEDIUM')
@@ -27,6 +28,10 @@ function TaskForm({ onAddTask }: TaskFormProps) {
       : null
   const hasErrors = titleError !== null || dueDateError !== null
 
+  useEffect(() => {
+    titleInputRef.current?.focus()
+  }, [])
+
   function handlePriorityChange(value: string) {
     const option = PRIORITY_OPTIONS.find((o) => o.value === value)
     if (option) setPriority(option.value)
@@ -34,7 +39,8 @@ function TaskForm({ onAddTask }: TaskFormProps) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setSubmitted(true)
+    setSubmitted(false)
+    titleInputRef.current?.focus()
     if (hasErrors) return
 
     onAddTask({
@@ -65,6 +71,7 @@ function TaskForm({ onAddTask }: TaskFormProps) {
         </label>
         <input
           id="task-title"
+          ref={titleInputRef}
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}

@@ -8,6 +8,8 @@ import { createTask, deleteTask, updateTaskStatus } from '../api/tasksApi'
 import TaskForm from './TaskForm'
 import TaskStats from './TaskStats'
 import { useTasks } from '../hooks/useTasks'
+import { useDebounce } from '../hooks/useDebounce'
+import { useDocumentTitle } from '../hooks/useDocumentTitle' 
 
 
 const COLUMNS: { status: TaskStatus; title: string }[] = [
@@ -19,7 +21,10 @@ const COLUMNS: { status: TaskStatus; title: string }[] = [
 function Board() {
   const { tasks, isLoading, error, reload } = useTasks(1)
   const [query, setQuery] = useState('')
+  const debouncedQuery = useDebounce(query, 300)
   const [actionError, setActionError] = useState<string | null>(null)
+
+  useDocumentTitle(`TaskFlow Teams · ${tasks.length} tâches`)
 
   async function runAction(action: () => Promise<unknown>) {
     setActionError(null)
@@ -43,7 +48,7 @@ function Board() {
     return runAction(() => deleteTask(id))
   }
 
-  const visibleTasks = filterTasksByTitle(tasks, query)
+  const visibleTasks = filterTasksByTitle(tasks, debouncedQuery)
   
   return (
     <div className="space-y-6">
