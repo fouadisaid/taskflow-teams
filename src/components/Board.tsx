@@ -1,11 +1,11 @@
 import {useState} from 'react'
-import type { NewTask, Task, TaskStatus } from '../api/types'
+import type { NewTask, TaskStatus } from '../api/types'
 import Column from './Column'
 import TaskCard from './TaskCard'
-import { mockTasks } from '../data/mockTasks'
 import { filterTasksByTitle } from '../utils/tasks'
 import TaskForm from './TaskForm'
 import TaskStats from './TaskStats'
+import { useTasks } from '../hooks/useTasks'
 
 
 const COLUMNS: { status: TaskStatus; title: string }[] = [
@@ -15,7 +15,7 @@ const COLUMNS: { status: TaskStatus; title: string }[] = [
 ]
 
 function Board() {
-  const [tasks, setTasks] = useState<Task[]>(mockTasks)
+  const { tasks, setTasks, isLoading, error, reload } = useTasks(1)
   const [query, setQuery] = useState('')
 
   function handleAddTask(newTask: NewTask) {
@@ -65,6 +65,21 @@ function Board() {
         />
       </div>
 
+       {isLoading && <p className="text-gray-500">Chargement des tâches…</p>}
+      {error && (
+        <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-700">
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={reload}
+            className="mt-2 rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
+          >
+            Réessayer
+          </button>
+        </div>
+      )}
+      
+      {!isLoading && !error && (
       <div className="grid gap-4 md:grid-cols-3">
       {COLUMNS.map(({ status, title }) => {
         const columnTasks = visibleTasks.filter((task) => task.status === status)
@@ -82,9 +97,9 @@ function Board() {
           </Column>
         )
       })}
-      </div>
-    </div>
-    
+        </div>
+      )}
+    </div>    
   )
 }
 
