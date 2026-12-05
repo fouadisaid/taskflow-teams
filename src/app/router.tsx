@@ -1,6 +1,9 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import AppLayout from './AppLayout'
-import Board from '../components/Board'
+import ProjectsPage from '../pages/ProjectsPage' 
+import BoardPage from '../pages/BoardPage' 
+import AboutPage from '../pages/AboutPage' 
+import NotFoundPage from '../pages/NotFoundPage' 
 
 export const router = createBrowserRouter([
   {
@@ -8,10 +11,10 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <Navigate to="/projects" replace /> },
-      { path: 'projects', element: <p>Liste des projets (provisoire)</p> },
-      { path: 'projects/:projectId', element: <Board /> },
-      { path: 'about', element: <p>À propos (provisoire)</p> },
-      { path: '*', element: <p>Page introuvable (provisoire)</p> },
+      { path: 'projects', element: <ProjectsPage/> },
+      { path: 'projects/:projectId', element: <BoardPage/> },
+      { path: 'about', element: <AboutPage/> },
+      { path: '*', element: <NotFoundPage/> },
     ],
   },
 ])
