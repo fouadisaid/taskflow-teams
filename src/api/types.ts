@@ -31,3 +31,22 @@ export interface Membership {
 export interface MembershipWithProject extends Membership {
   project: Project
 }
+
+
+export interface User {
+  id: number
+  name: string
+  email: string
+}
+
+export interface TaskComment {
+  id: number
+  taskId: number
+  userId: number
+  body: string
+  createdAt: string
+}
+
+export interface CommentWithUser extends TaskComment {
+  user: User
+}

@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router'
+import { Link, Outlet, useParams } from 'react-router'
 import Board from '../components/Board'
 import NotFoundPage from './NotFoundPage' 
 import { useProject } from '../hooks/useProject' 
@@ -37,9 +37,10 @@ function ProjectBoard({ projectId }: ProjectBoardProps) {
       {project && (
         <>
           <h2 className="text-xl font-semibold text-gray-900">{project.name}</h2>
+          <Outlet/>
           <Board key={projectId} projectId={projectId} />
         </>
-      )}
+      )}    
     </div>
   )
 }
