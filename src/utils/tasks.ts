@@ -1,4 +1,4 @@
-import type { Task } from '../api/types'
+import type { Task, TaskStatus} from '../api/types'
 
 export function todayISO(): string {
   return new Date().toLocaleDateString('en-CA')
@@ -35,3 +35,13 @@ export function computeSummary(tasks: Task[]): TasksSummary {
   return tasks.filter((task) => task.title.toLowerCase().includes(normalizedQuery))
 }
 
+const TASK_STATUSES: readonly TaskStatus[] = ['TODO', 'DOING', 'DONE']
+
+export function parseTaskStatus(value: string | null): TaskStatus | null {
+  return TASK_STATUSES.find((status) => status === value) ?? null
+}
+
+export function filterTasksByStatus(tasks: Task[], status: TaskStatus | null): Task[] {
+  if (status === null) return tasks
+  return tasks.filter((task) => task.status === status)
+}
