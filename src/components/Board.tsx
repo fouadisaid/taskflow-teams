@@ -18,8 +18,12 @@ const COLUMNS: { status: TaskStatus; title: string }[] = [
   { status: 'DONE', title: 'Terminé' },
 ]
 
-function Board() {
-  const { tasks, isLoading, error, reload } = useTasks(1)
+interface BoardProps {
+  projectId: number
+}
+
+function Board({ projectId }: BoardProps) {
+  const { tasks, isLoading, error, reload } = useTasks(projectId)
   const [query, setQuery] = useState('')
   const debouncedQuery = useDebounce(query, 300)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -37,7 +41,7 @@ function Board() {
   }
 
   function handleAddTask(newTask: NewTask) {
-   return runAction(() => createTask(1, newTask))
+   return runAction(() => createTask(projectId, newTask))
   }
 
   function handleStatusChange(id: number, status: TaskStatus) {

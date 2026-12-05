@@ -1,4 +1,4 @@
-import type { MembershipWithProject } from './types'
+import type { MembershipWithProject,Project } from './types'
 import { http } from './http'
 
 export function getUserMemberships(
@@ -8,4 +8,8 @@ export function getUserMemberships(
   return http<MembershipWithProject[]>(`/memberships?userId=${userId}&_expand=project`, {
     signal,
   })
+}
+
+export function getProject(id: number, signal?: AbortSignal): Promise<Project> {
+  return http<Project>(`/projects/${id}`, { signal })
 }
